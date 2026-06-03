@@ -480,6 +480,193 @@ body[data-view="intro"] .content-shell {
   background: #fff;
 }
 
+.merge-example {
+  margin-top: 1rem;
+}
+
+.merge-example article {
+  padding: 1.1rem;
+  border: 2px solid rgba(40, 50, 56, 0.12);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
+  box-shadow: var(--small-shadow);
+}
+
+.merge-example h3 {
+  margin-bottom: 0.42rem;
+  color: var(--ink);
+  font-size: 1.16rem;
+}
+
+.join-example-layout {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 0.9rem;
+}
+
+.join-source-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(220px, 0.78fr);
+  gap: clamp(0.72rem, 2vw, 1.05rem);
+  align-items: start;
+}
+
+.join-table-card {
+  display: grid;
+  gap: 0.55rem;
+  min-width: 0;
+  padding: 0.78rem;
+  border: 2px solid rgba(40, 50, 56, 0.13);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 5px 0 rgba(40, 50, 56, 0.08);
+}
+
+.join-table-card strong {
+  color: var(--ink);
+  font-size: 0.96rem;
+  line-height: 1.35;
+}
+
+.join-table-card-small {
+  justify-self: stretch;
+}
+
+.join-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 7px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mini-merge-table {
+  width: 100%;
+  min-width: 280px;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #fff;
+}
+
+.join-result .mini-merge-table {
+  min-width: 520px;
+}
+
+.mini-merge-table th,
+.mini-merge-table td {
+  padding: 0.5rem 0.55rem;
+  border: 1px solid rgba(40, 50, 56, 0.24);
+  text-align: center;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.mini-merge-table th {
+  background: #fff7d6;
+  color: var(--ink);
+  font-weight: 1000;
+}
+
+.mini-merge-table th.join-key-head,
+.mini-merge-table td.join-key {
+  background: #a9dfc2;
+  color: #173d31;
+  font-weight: 1000;
+}
+
+.mini-merge-table th.join-key-head {
+  background: #98d4b6;
+}
+
+.null-text {
+  color: #7a7f86;
+  font-style: italic;
+}
+
+.join-connector {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  min-height: 62px;
+  margin: -0.08rem 0;
+}
+
+.join-connector::before {
+  content: "";
+  position: absolute;
+  top: 6px;
+  width: min(48%, 430px);
+  height: 30px;
+  border-right: 3px solid rgba(40, 50, 56, 0.3);
+  border-bottom: 3px solid rgba(40, 50, 56, 0.3);
+  border-left: 3px solid rgba(40, 50, 56, 0.3);
+  border-radius: 0 0 8px 8px;
+}
+
+.join-circles {
+  position: relative;
+  z-index: 1;
+  width: 64px;
+  height: 38px;
+  margin-top: 14px;
+}
+
+.join-circle {
+  position: absolute;
+  top: 2px;
+  width: 32px;
+  height: 32px;
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  box-shadow: 0 3px 0 rgba(40, 50, 56, 0.12);
+}
+
+.join-circle-left {
+  left: 8px;
+  background: #dcb1dc;
+}
+
+.join-circle-right {
+  right: 8px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.join-arrow {
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  margin-top: -7px;
+  color: var(--ink);
+  font-size: 1.45rem;
+  font-weight: 1000;
+  line-height: 1;
+}
+
+.join-note {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.7rem;
+  align-items: start;
+  padding: 0.85rem 0.95rem;
+  border: 2px dashed rgba(53, 169, 137, 0.32);
+  border-radius: var(--radius);
+  background: rgba(245, 255, 248, 0.82);
+}
+
+.join-note i {
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.3rem;
+  font-style: normal;
+  color: var(--mint-deep);
+}
+
+.join-note p {
+  margin-bottom: 0;
+}
+
 .pill,
 .cell {
   display: inline-grid;
@@ -1161,6 +1348,33 @@ body[data-view="intro"] .site-footer {
 
   .simple-callout,
   .explain-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .join-source-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .join-table-card {
+    padding: 0.72rem;
+  }
+
+  .mini-merge-table,
+  .join-result .mini-merge-table {
+    min-width: 100%;
+  }
+
+  .mini-merge-table th,
+  .mini-merge-table td {
+    padding: 0.44rem 0.32rem;
+    font-size: 0.82rem;
+  }
+
+  .join-connector::before {
+    width: min(74%, 300px);
+  }
+
+  .join-note {
     grid-template-columns: 1fr;
   }
 
