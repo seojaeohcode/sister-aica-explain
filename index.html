@@ -1,0 +1,844 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="AICA 주택가격 예측 과제를 비전공자도 이해할 수 있게 정리한 반응형 학습 페이지입니다."
+    />
+    <title>AICA 주택가격 예측 문제 설명 by 동생</title>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/static/woff2/SUIT.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+    <script defer src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script defer src="script.js"></script>
+  </head>
+  <body data-view="intro">
+    <a class="skip-link" href="#main">본문 바로가기</a>
+
+    <header class="site-header" aria-label="학습 탭">
+      <nav class="tabbar" role="tablist" aria-label="AICA 주택가격 예측 학습 탭">
+        <button class="nav-tab is-active" id="tab-intro" type="button" role="tab" aria-selected="true" aria-controls="intro" data-tab="intro">
+          <i data-lucide="sparkles"></i><span>처음</span>
+        </button>
+        <button class="nav-tab" id="tab-data" type="button" role="tab" aria-selected="false" aria-controls="panel-data" data-tab="data">
+          <i data-lucide="database"></i><span>자료</span>
+        </button>
+        <button class="nav-tab" id="tab-merge" type="button" role="tab" aria-selected="false" aria-controls="panel-merge" data-tab="merge">
+          <i data-lucide="git-merge"></i><span>병합</span>
+        </button>
+        <button class="nav-tab" id="tab-eda" type="button" role="tab" aria-selected="false" aria-controls="panel-eda" data-tab="eda">
+          <i data-lucide="chart-no-axes-combined"></i><span>EDA</span>
+        </button>
+        <button class="nav-tab" id="tab-features" type="button" role="tab" aria-selected="false" aria-controls="panel-features" data-tab="features">
+          <i data-lucide="wand-sparkles"></i><span>변수</span>
+        </button>
+        <button class="nav-tab" id="tab-prep" type="button" role="tab" aria-selected="false" aria-controls="panel-prep" data-tab="prep">
+          <i data-lucide="sliders-horizontal"></i><span>전처리</span>
+        </button>
+        <button class="nav-tab" id="tab-ml" type="button" role="tab" aria-selected="false" aria-controls="panel-ml" data-tab="ml">
+          <i data-lucide="boxes"></i><span>ML</span>
+        </button>
+        <button class="nav-tab" id="tab-dl" type="button" role="tab" aria-selected="false" aria-controls="panel-dl" data-tab="dl">
+          <i data-lucide="brain-circuit"></i><span>DL</span>
+        </button>
+        <button class="nav-tab" id="tab-result" type="button" role="tab" aria-selected="false" aria-controls="panel-result" data-tab="result">
+          <i data-lucide="package-check"></i><span>결과</span>
+        </button>
+        <button class="nav-tab" id="tab-explain" type="button" role="tab" aria-selected="false" aria-controls="panel-explain" data-tab="explain">
+          <i data-lucide="message-square-text"></i><span>설명법</span>
+        </button>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="intro-screen is-active" id="intro" role="tabpanel" aria-labelledby="tab-intro" data-panel="intro">
+        <div class="intro-stack" aria-hidden="true">
+          <span class="block block-mint"></span>
+          <span class="block block-peach"></span>
+          <span class="block block-sky"></span>
+        </div>
+        <div class="intro-title">
+          <p>시간 없는 누나를 위한 빠른 이해 노트</p>
+          <h1>AICA 주택가격 예측 문제 설명 by 동생</h1>
+        </div>
+      </section>
+
+      <section class="content-shell" aria-label="학습 내용">
+        <section class="panel" id="panel-data" role="tabpanel" aria-labelledby="tab-data" data-panel="data" hidden>
+          <div class="panel-head">
+            <span class="step-badge">01</span>
+            <div>
+              <p class="kicker">코랩과 CSV</p>
+              <h2>먼저 “어디에서 실행했고, 어떤 표를 썼는지”만 잡습니다.</h2>
+            </div>
+          </div>
+
+          <div class="lesson-grid two">
+            <article class="soft-card raised mint">
+              <div class="card-icon"><i data-lucide="laptop"></i></div>
+              <h3>코랩은 인터넷 코드 실행장입니다 <span class="term">(Google Colab)</span></h3>
+              <p>브라우저에서 파이썬을 실행합니다. 설치가 적고, 표 읽기와 모델 학습을 한 화면에서 처리합니다.</p>
+              <p class="tiny-note"><code>.ipynb</code>는 코드, 설명, 결과가 함께 있는 분석 노트입니다 <span class="term">(Jupyter Notebook)</span>.</p>
+            </article>
+
+            <article class="soft-card raised butter">
+              <div class="card-icon"><i data-lucide="table-2"></i></div>
+              <h3>CSV는 엑셀처럼 생긴 표 파일입니다 <span class="term">(CSV 데이터)</span></h3>
+              <p>한 줄은 주택 거래 1건입니다. 한 칸은 가격, 면적, 지역처럼 집을 설명하는 값입니다.</p>
+              <p class="tiny-note">모델은 이 표를 보고 “어떤 집이 비싼지”를 배웁니다 <span class="term">(지도학습)</span>.</p>
+            </article>
+          </div>
+
+          <div class="dataset-board">
+            <article class="file-card">
+              <header><i data-lucide="home"></i><h3><code>bacis_house_data.csv</code></h3></header>
+              <p>기본 주택 정보입니다. 과제 파일명이 `bacis`라서 그대로 썼습니다.</p>
+              <div class="fact-row"><b>크기</b><span>21,597행, 10열</span></div>
+              <div class="tag-line">
+                <span><code>id</code> 집 번호</span>
+                <span><code>date</code> 거래일</span>
+                <span><code>price</code> 실제 가격 <em>(타깃)</em></span>
+                <span><code>sqft_living</code> 생활 면적</span>
+                <span><code>zipcode</code> 지역</span>
+              </div>
+            </article>
+
+            <article class="file-card">
+              <header><i data-lucide="list-tree"></i><h3><code>detail_features.csv</code></h3></header>
+              <p>상세 주택 정보입니다. 품질, 전망, 물가 여부, 위치 정보가 들어 있습니다.</p>
+              <div class="fact-row"><b>크기</b><span>21,597행, 12열</span></div>
+              <div class="tag-line">
+                <span><code>house_id</code> 연결 번호 <em>(조인 키)</em></span>
+                <span><code>grade</code> 품질 등급</span>
+                <span><code>view</code> 전망 점수</span>
+                <span><code>waterfront</code> 물가 여부</span>
+                <span><code>yr_renovated</code> 리모델링 연도</span>
+              </div>
+            </article>
+          </div>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: CSV 파일 찾고 읽기</summary>
+            <pre><code>candidate_dirs = [Path.cwd(), Path("/content"), Path("/mnt/data")]
+
+for candidate in candidate_dirs:
+    if (candidate / "bacis_house_data.csv").exists() and (candidate / "detail_features.csv").exists():
+        DATA_DIR = candidate
+        break
+
+basic_df = pd.read_csv(DATA_DIR / "bacis_house_data.csv")
+detail_df = pd.read_csv(DATA_DIR / "detail_features.csv")</code></pre>
+            <p class="code-note">파일이 코랩에 있든, 현재 폴더에 있든 찾아서 읽습니다. 핵심은 두 표를 파이썬 표로 가져오는 것입니다 <span class="term">(read_csv)</span>.</p>
+          </details>
+        </section>
+
+        <section class="panel" id="panel-merge" role="tabpanel" aria-labelledby="tab-merge" data-panel="merge" hidden>
+          <div class="panel-head">
+            <span class="step-badge">02</span>
+            <div>
+              <p class="kicker">데이터 병합</p>
+              <h2>두 표를 붙일 때, 행 수가 늘어나는 문제를 먼저 잡았습니다.</h2>
+            </div>
+          </div>
+
+          <div class="simple-callout">
+            <i data-lucide="link"></i>
+            <p>두 CSV는 같은 집을 나눠 설명합니다. 그래서 <code>id</code>와 <code>house_id</code>를 기준으로 붙였습니다 <span class="term">(Left Join)</span>.</p>
+          </div>
+
+          <div class="requirement-cards">
+            <article>
+              <span class="pill">문제</span>
+              <h3>단순히 붙이면 행 수가 늘어났습니다 <span class="term">(중복 키)</span></h3>
+              <p>원래는 21,597행이어야 합니다. 그런데 같은 집 번호가 여러 번 있어 단순 병합 결과가 21,953행이 됐습니다.</p>
+            </article>
+            <article>
+              <span class="pill">해결</span>
+              <h3>같은 번호 안에서 순번을 붙였습니다 <span class="term">(보조키)</span></h3>
+              <p>같은 <code>id</code>라도 첫 번째, 두 번째 행을 구분했습니다. 그래서 원래 행 수를 유지했습니다.</p>
+            </article>
+          </div>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 중복 순번으로 안전하게 병합</summary>
+            <pre><code>plain_left_join_rows = basic_df.merge(
+    detail_df,
+    left_on="id",
+    right_on="house_id",
+    how="left",
+).shape[0]
+
+basic_keyed = basic_df.copy()
+detail_keyed = detail_df.copy()
+
+basic_keyed["_dup_order"] = basic_keyed.groupby("id").cumcount()
+detail_keyed["_dup_order"] = detail_keyed.groupby("house_id").cumcount()
+
+house_df = basic_keyed.merge(
+    detail_keyed,
+    left_on=["id", "_dup_order"],
+    right_on=["house_id", "_dup_order"],
+    how="left",
+    validate="one_to_one",
+)
+
+house_df = house_df.drop(columns=["house_id", "_dup_order"])</code></pre>
+            <p class="code-note"><code>cumcount()</code>가 같은 집 번호 안에서 0번, 1번처럼 순서를 붙입니다. <code>validate="one_to_one"</code>은 한 줄과 한 줄이 정확히 짝지어졌는지 검사합니다.</p>
+          </details>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 빈칸 검사</summary>
+            <pre><code>missing_report = house_df.isna().sum().sort_values(ascending=False)
+total_missing = int(missing_report.sum())
+
+print(house_df.shape)
+print(total_missing)</code></pre>
+            <p class="code-note">빈칸이 있으면 모델 학습 전에 처리해야 합니다. 이 답안에서는 결측치가 0개였습니다 <span class="term">(Missing Value)</span>.</p>
+          </details>
+        </section>
+
+        <section class="panel" id="panel-eda" role="tabpanel" aria-labelledby="tab-eda" data-panel="eda" hidden>
+          <div class="panel-head">
+            <span class="step-badge">03</span>
+            <div>
+              <p class="kicker">데이터 살펴보기</p>
+              <h2>모델을 만들기 전에, 가격이 어떤 모양인지 먼저 봤습니다.</h2>
+            </div>
+          </div>
+
+          <div class="lesson-grid two">
+            <article class="soft-card raised butter">
+              <div class="card-icon"><i data-lucide="chart-column"></i></div>
+              <h3>집값은 한쪽으로 치우쳤습니다 <span class="term">(Skewness)</span></h3>
+              <p>대부분 집은 보통 가격대에 있고, 아주 비싼 집 몇 개가 오른쪽 꼬리를 만듭니다.</p>
+            </article>
+            <article class="soft-card raised mint">
+              <div class="card-icon"><i data-lucide="shrink"></i></div>
+              <h3>가격을 로그로 눌렀습니다 <span class="term">(log1p 변환)</span></h3>
+              <p>큰 가격의 영향이 너무 세지 않게 바꿨습니다. 왜도는 4.0234에서 0.4310으로 줄었습니다.</p>
+            </article>
+          </div>
+
+          <div class="explain-strip">
+            <i data-lucide="search-check"></i>
+            <p>상관관계도 봤습니다. 생활 면적, 품질 등급, 지상 면적, 주변 주택 면적, 욕실 수가 가격과 크게 관련 있었습니다 <span class="term">(Correlation)</span>.</p>
+          </div>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 가격 분포와 로그 변환</summary>
+            <pre><code>log_price = np.log1p(house_df["price"])
+
+skew_report = pd.DataFrame({
+    "target": ["price", "log1p(price)"],
+    "skewness": [house_df["price"].skew(), log_price.skew()],
+})</code></pre>
+            <p class="code-note"><code>np.log1p()</code>는 가격을 로그 값으로 바꿉니다. 비싼 집의 영향이 줄어 모델이 더 안정적으로 학습합니다.</p>
+          </details>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 가격과 관련 큰 변수 찾기</summary>
+            <pre><code>corr_cols = [
+    "price", "bedrooms", "bathrooms", "sqft_living", "sqft_lot",
+    "waterfront", "view", "condition", "grade",
+    "sqft_above", "sqft_basement", "lat", "long",
+    "sqft_living15", "sqft_lot15",
+]
+
+corr = house_df[corr_cols].corr()
+price_corr = corr["price"].drop("price").sort_values(
+    key=lambda s: s.abs(),
+    ascending=False,
+)</code></pre>
+            <p class="code-note">상관관계는 두 값이 같이 움직이는 정도입니다. 1에 가까우면 같이 커지는 힘이 강합니다.</p>
+          </details>
+        </section>
+
+        <section class="panel" id="panel-features" role="tabpanel" aria-labelledby="tab-features" data-panel="features" hidden>
+          <div class="panel-head">
+            <span class="step-badge">04</span>
+            <div>
+              <p class="kicker">새 힌트 만들기</p>
+              <h2>원래 표에서 모델이 이해하기 쉬운 새 힌트를 만들었습니다.</h2>
+            </div>
+          </div>
+
+          <div class="requirement-cards">
+            <article><span class="pill">날짜</span><h3>거래 연도와 월 <span class="term">(year, month)</span></h3><p>거래 시점의 차이를 반영합니다. 계절이나 연도 효과를 볼 수 있습니다.</p></article>
+            <article><span class="pill">상태</span><h3>리모델링 여부 <span class="term">(is_renovated)</span></h3><p>리모델링을 했는지 0과 1로 표시했습니다.</p></article>
+            <article><span class="pill">공간</span><h3>지하실 여부 <span class="term">(has_basement)</span></h3><p>지하실이 있으면 1, 없으면 0입니다.</p></article>
+            <article><span class="pill">나이</span><h3>집 나이 <span class="term">(house_age)</span></h3><p>지어진 연도보다 “거래 당시 몇 년 된 집인지”가 더 직접적인 힌트입니다.</p></article>
+            <article><span class="pill">비율</span><h3>생활 면적 비율 <span class="term">(living_lot_ratio)</span></h3><p>대지에 비해 생활 공간이 얼마나 큰지 봅니다.</p></article>
+            <article><span class="pill">비율</span><h3>지하실 비율 <span class="term">(basement_ratio)</span></h3><p>전체 생활 면적 중 지하실이 차지하는 비중입니다.</p></article>
+          </div>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 파생변수 만들기</summary>
+            <pre><code>house_df["date"] = pd.to_datetime(house_df["date"])
+house_df["year"] = house_df["date"].dt.year.astype(int)
+house_df["month"] = house_df["date"].dt.month.astype(int)
+
+house_df["is_renovated"] = (house_df["yr_renovated"] &gt; 0).astype(int)
+house_df["has_basement"] = (house_df["sqft_basement"] &gt; 0).astype(int)
+
+house_df["house_age"] = (house_df["year"] - house_df["yr_built"]).clip(lower=0)
+
+house_df["years_since_renovation"] = np.where(
+    house_df["yr_renovated"] &gt; 0,
+    (house_df["year"] - house_df["yr_renovated"]).clip(lower=0),
+    0,
+)
+
+house_df["living_lot_ratio"] = (
+    house_df["sqft_living"] / house_df["sqft_lot"].replace(0, np.nan)
+).fillna(0)
+
+house_df["basement_ratio"] = (
+    house_df["sqft_basement"] / house_df["sqft_living"].replace(0, np.nan)
+).fillna(0)</code></pre>
+            <p class="code-note">새 변수를 만드는 이유는 모델에게 더 좋은 힌트를 주기 위해서입니다 <span class="term">(Feature Engineering)</span>.</p>
+          </details>
+        </section>
+
+        <section class="panel" id="panel-prep" role="tabpanel" aria-labelledby="tab-prep" data-panel="prep" hidden>
+          <div class="panel-head">
+            <span class="step-badge">05</span>
+            <div>
+              <p class="kicker">모델 입력 준비</p>
+              <h2>정답은 빼고, 숫자와 지역 정보를 모델이 먹기 좋게 바꿨습니다.</h2>
+            </div>
+          </div>
+
+          <div class="lesson-grid two">
+            <article class="soft-card raised peach">
+              <div class="card-icon"><i data-lucide="scissors"></i></div>
+              <h3>정답과 불필요한 칸을 뺐습니다 <span class="term">(X, y 분리)</span></h3>
+              <p><code>price</code>는 맞혀야 할 정답이라 입력에서 뺐습니다. <code>id</code>는 단순 번호라 뺐습니다.</p>
+            </article>
+            <article class="soft-card raised sky">
+              <div class="card-icon"><i data-lucide="shield-check"></i></div>
+              <h3>공부용과 시험용을 나눴습니다 <span class="term">(Train/Test Split)</span></h3>
+              <p>모델이 외운 것이 아니라 새 데이터도 맞히는지 보려면 시험지를 따로 남겨야 합니다.</p>
+            </article>
+          </div>
+
+          <div class="simple-callout">
+            <i data-lucide="sliders-horizontal"></i>
+            <p>숫자는 범위를 맞췄고 <span class="term">(MinMaxScaler)</span>, 우편번호는 0과 1 여러 칸으로 바꿨습니다 <span class="term">(One-Hot Encoding)</span>. 이 변환은 학습 데이터에만 맞춰 배웠습니다 <span class="term">(데이터 누수 방지)</span>.</p>
+          </div>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 입력과 정답 나누기</summary>
+            <pre><code>y = np.log1p(house_df["price"])
+X = house_df.drop(columns=["price", "date", "id"])
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=30,
+)</code></pre>
+            <p class="code-note"><code>y</code>는 정답, <code>X</code>는 힌트입니다. 전체의 20%는 시험용으로 남겼습니다.</p>
+          </details>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 숫자와 지역 전처리</summary>
+            <pre><code>cat_cols = ["zipcode"]
+num_cols = [c for c in X.columns if c not in cat_cols]
+
+def make_preprocess():
+    return ColumnTransformer(
+        transformers=[
+            ("num", MinMaxScaler(), num_cols),
+            ("cat", OneHotEncoder(handle_unknown="ignore"), cat_cols),
+        ],
+        remainder="drop",
+    )</code></pre>
+            <p class="code-note"><code>ColumnTransformer</code>는 숫자 칸과 지역 칸을 서로 다른 방식으로 정리합니다.</p>
+          </details>
+        </section>
+
+        <section class="panel" id="panel-ml" role="tabpanel" aria-labelledby="tab-ml" data-panel="ml" hidden>
+          <div class="panel-head">
+            <span class="step-badge">06</span>
+            <div>
+              <p class="kicker">머신러닝 비교</p>
+              <h2>여러 모델을 같은 시험지로 겨뤄서 가장 좋은 모델을 골랐습니다.</h2>
+            </div>
+          </div>
+
+          <div class="score-board">
+            <article><span>1위</span><strong>Linear</strong><small>R2 0.8792</small></article>
+            <article><span>2위</span><strong>Ridge</strong><small>R2 0.8790</small></article>
+            <article><span>3위</span><strong>Forest</strong><small>R2 0.8756</small></article>
+            <article><span>지표</span><strong>R2/MSE</strong><small>높고 낮게 비교</small></article>
+          </div>
+
+          <div class="mini-section">
+            <p class="kicker">모델을 하나씩 보면</p>
+            <h3>모델은 “집값을 맞히는 방식”이 서로 다릅니다.</h3>
+          </div>
+
+          <div class="model-card-grid">
+            <article class="model-card mint">
+              <span class="rank-badge">1위</span>
+              <h3>Linear Regression <span class="term">(선형 회귀)</span></h3>
+              <p>각 힌트가 집값에 얼마나 영향을 주는지 더해서 예측합니다. “면적이 넓을수록, 등급이 높을수록 가격이 올라간다”처럼 비교적 곧은 관계를 잘 잡습니다.</p>
+              <dl>
+                <div><dt>결과</dt><dd>R2 0.8792 / MSE 0.0339</dd></div>
+                <div><dt>해석</dt><dd>이번 시험 데이터에서 가장 안정적으로 맞혀서 최종 선택했습니다.</dd></div>
+              </dl>
+            </article>
+
+            <article class="model-card butter">
+              <span class="rank-badge">2위</span>
+              <h3>Ridge <span class="term">(릿지 회귀)</span></h3>
+              <p>선형 회귀와 비슷하지만, 특정 변수 하나에 너무 크게 기대지 않도록 힘을 살짝 눌러줍니다. 과하게 외우는 것을 줄이는 장치가 들어간 선형 모델입니다.</p>
+              <dl>
+                <div><dt>결과</dt><dd>R2 0.8790 / MSE 0.0339</dd></div>
+                <div><dt>해석</dt><dd>Linear와 거의 비슷했지만, R2가 아주 조금 낮았습니다.</dd></div>
+              </dl>
+            </article>
+
+            <article class="model-card sky">
+              <span class="rank-badge">3위</span>
+              <h3>Random Forest <span class="term">(랜덤 포레스트)</span></h3>
+              <p>작은 판단 나무를 여러 개 만들고, 그 예측을 평균내는 방식입니다. 조건이 복잡하게 얽힌 문제를 잘 잡지만, 이번에는 선형 모델보다 약간 낮았습니다.</p>
+              <dl>
+                <div><dt>결과</dt><dd>R2 0.8756 / MSE 0.0349</dd></div>
+                <div><dt>해석</dt><dd>성능은 좋았지만, 단순한 Linear를 이기지는 못했습니다.</dd></div>
+              </dl>
+            </article>
+
+            <article class="model-card lilac">
+              <span class="rank-badge">4위</span>
+              <h3>Lasso <span class="term">(라쏘 회귀)</span></h3>
+              <p>별로 중요하지 않은 힌트의 영향력을 0에 가깝게 줄이는 모델입니다. 변수를 골라내는 효과가 있지만, 너무 줄이면 필요한 정보까지 약해질 수 있습니다.</p>
+              <dl>
+                <div><dt>결과</dt><dd>R2 0.8683 / MSE 0.0369</dd></div>
+                <div><dt>해석</dt><dd>나쁘지는 않지만 상위 모델보다 설명력이 낮았습니다.</dd></div>
+              </dl>
+            </article>
+
+            <article class="model-card peach">
+              <span class="rank-badge">5위</span>
+              <h3>Decision Tree <span class="term">(의사결정나무)</span></h3>
+              <p>“면적이 어느 정도 이상인가?”, “등급이 몇 이상인가?”처럼 질문을 계속 나누며 예측합니다. 이해하기 쉽지만, 나무 하나만 쓰면 시험 데이터에서 흔들릴 수 있습니다.</p>
+              <dl>
+                <div><dt>결과</dt><dd>R2 0.8209 / MSE 0.0502</dd></div>
+                <div><dt>해석</dt><dd>후보 중 ML 성능이 가장 낮아서 최종 선택에서 제외했습니다.</dd></div>
+              </dl>
+            </article>
+          </div>
+
+          <div class="explain-strip">
+            <i data-lucide="trophy"></i>
+            <p><code>R2</code>는 1에 가까울수록 좋습니다. <code>MSE</code>는 예측 실수의 크기라 낮을수록 좋습니다. 이 답안에서는 Linear Regression이 가장 좋은 선택이었습니다.</p>
+          </div>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 모델 후보 만들기</summary>
+            <pre><code>models = {
+    "LinearRegression": LinearRegression(),
+    "Ridge(alpha=1.0)": Ridge(alpha=1.0),
+    "Lasso(alpha=0.0005)": Lasso(alpha=0.0005, random_state=30, max_iter=10000),
+    "DecisionTree(max_depth=10)": DecisionTreeRegressor(max_depth=10, random_state=30),
+    "RandomForest(n_estimators=100,max_depth=10)": RandomForestRegressor(
+        n_estimators=100,
+        max_depth=10,
+        random_state=30,
+        n_jobs=-1,
+    ),
+}</code></pre>
+            <p class="code-note">서로 다른 방식의 모델을 준비했습니다. 같은 데이터로 학습하고 같은 시험지로 비교합니다.</p>
+          </details>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: Pipeline으로 학습과 평가</summary>
+            <pre><code>for name, model in models.items():
+    pipe = Pipeline(steps=[
+        ("prep", make_preprocess()),
+        ("model", model),
+    ])
+
+    pipe.fit(X_train, y_train)
+    pred_log = pipe.predict(X_test)
+
+    mse = mean_squared_error(y_test, pred_log)
+    r2 = r2_score(y_test, pred_log)
+    mae_price = mean_absolute_error(np.expm1(y_test), np.expm1(pred_log))</code></pre>
+            <p class="code-note"><code>Pipeline</code>은 전처리와 모델을 한 줄로 연결합니다. 시험 데이터에는 학습된 전처리 규칙만 적용됩니다.</p>
+          </details>
+        </section>
+
+        <section class="panel" id="panel-dl" role="tabpanel" aria-labelledby="tab-dl" data-panel="dl" hidden>
+          <div class="panel-head">
+            <span class="step-badge">07</span>
+            <div>
+              <p class="kicker">딥러닝 비교</p>
+              <h2>과제 조건대로 딥러닝도 만들었지만, 이번 데이터에는 ML이 더 잘 맞았습니다.</h2>
+            </div>
+          </div>
+
+          <div class="lesson-grid two">
+            <article class="soft-card raised lilac">
+              <div class="card-icon"><i data-lucide="brain-circuit"></i></div>
+              <h3>구조는 과제 조건을 맞췄습니다 <span class="term">(DNN)</span></h3>
+              <p><code>Dense(64)</code>, <code>Dense(32)</code>, <code>Dense(1)</code> 순서로 만들었습니다. 입력을 두 번 정리한 뒤 가격 하나를 예측합니다.</p>
+            </article>
+            <article class="soft-card raised peach">
+              <div class="card-icon"><i data-lucide="chart-spline"></i></div>
+              <h3>성능은 낮았습니다 <span class="term">(R2 -0.0498)</span></h3>
+              <p>이 데이터는 표 형태입니다. 이미지나 음성처럼 복잡한 데이터가 아니라서, 이번 조건에서는 선형 회귀가 더 안정적이었습니다.</p>
+            </article>
+          </div>
+
+          <div class="mini-section">
+            <p class="kicker">딥러닝 구성요소를 하나씩 보면</p>
+            <h3>DNN은 여러 계산층을 지나 마지막에 가격 숫자 하나를 냅니다.</h3>
+          </div>
+
+          <div class="concept-grid">
+            <article>
+              <span class="pill">입력</span>
+              <h3>Input shape <span class="term">(입력 칸 수)</span></h3>
+              <p>전처리가 끝난 집 정보가 몇 칸인지 알려주는 부분입니다. 모델은 이 칸들을 보고 가격을 예측합니다.</p>
+            </article>
+            <article>
+              <span class="pill">층</span>
+              <h3>Dense 64, Dense 32 <span class="term">(완전연결층)</span></h3>
+              <p>여러 힌트를 섞어 중간 판단을 만드는 층입니다. 64개로 한 번 정리하고, 32개로 한 번 더 압축합니다.</p>
+            </article>
+            <article>
+              <span class="pill">출력</span>
+              <h3>Dense 1 <span class="term">(출력층)</span></h3>
+              <p>마지막에는 숫자 하나만 나와야 합니다. 여기서는 로그로 바꾼 집값 하나를 예측합니다.</p>
+            </article>
+            <article>
+              <span class="pill">계산</span>
+              <h3>ReLU <span class="term">(활성화 함수)</span></h3>
+              <p>중간 계산에 꺾이는 지점을 만들어 단순한 직선보다 더 다양한 관계를 배울 수 있게 합니다.</p>
+            </article>
+            <article>
+              <span class="pill">방지</span>
+              <h3>Dropout 0.2 <span class="term">(과적합 방지)</span></h3>
+              <p>학습할 때 일부 연결을 잠깐 꺼서, 모델이 특정 힌트만 외우지 않도록 합니다. 0.2는 20%를 뜻합니다.</p>
+            </article>
+            <article>
+              <span class="pill">학습</span>
+              <h3>Adam, Epoch, Batch <span class="term">(학습 조건)</span></h3>
+              <p>Adam은 고쳐나가는 방법, epoch는 전체 공부 반복 횟수, batch는 한 번에 묶어 보는 데이터 개수입니다.</p>
+            </article>
+          </div>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: DNN 모델 구조</summary>
+            <pre><code>dnn_model = Sequential([
+    Input(shape=(input_dim,)),
+    Dense(64, activation="relu"),
+    Dropout(0.2),
+    Dense(32, activation="relu"),
+    Dropout(0.2),
+    Dense(1),
+])
+
+dnn_model.compile(
+    optimizer=Adam(learning_rate=0.01),
+    loss="mse",
+)</code></pre>
+            <p class="code-note">ReLU는 중간 계산 방식입니다. Dropout은 모델이 너무 외우지 않게 일부 연결을 잠시 끄는 장치입니다.</p>
+          </details>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 학습 조건</summary>
+            <pre><code>history = dnn_model.fit(
+    X_train_mat,
+    y_train,
+    validation_split=0.2,
+    epochs=20,
+    batch_size=512,
+    verbose=0,
+)
+
+pred_dnn = dnn_model.predict(X_test_mat, batch_size=512).reshape(-1)
+r2_dnn = r2_score(y_test, pred_dnn)</code></pre>
+            <p class="code-note">20번 반복해서 공부했고, 학습 중 일부 데이터로 중간 점검도 했습니다 <span class="term">(Validation Split)</span>.</p>
+          </details>
+        </section>
+
+        <section class="panel" id="panel-result" role="tabpanel" aria-labelledby="tab-result" data-panel="result" hidden>
+          <div class="panel-head">
+            <span class="step-badge">08</span>
+            <div>
+              <p class="kicker">최종 모델과 제출</p>
+              <h2>최종 답안은 Linear Regression 모델을 저장하고, 예측값을 실제 가격으로 되돌렸습니다.</h2>
+            </div>
+          </div>
+
+          <div class="score-board">
+            <article><span>최종 모델</span><strong>Linear</strong><small>선형 회귀</small></article>
+            <article><span>R2</span><strong>0.8792</strong><small>1에 가까울수록 좋음</small></article>
+            <article><span>MSE</span><strong>0.0339</strong><small>낮을수록 좋음</small></article>
+            <article><span>저장 파일</span><strong>pkl</strong><small>모델 파일</small></article>
+          </div>
+
+          <div class="mini-section">
+            <p class="kicker">지표를 하나씩 보면</p>
+            <h3>지표는 “모델이 얼마나 잘 맞혔는지”를 서로 다른 각도에서 보는 점수입니다.</h3>
+          </div>
+
+          <div class="metric-grid">
+            <article class="metric-card mint">
+              <span class="metric-name">R2</span>
+              <h3>정답을 얼마나 잘 설명했는가 <span class="term">(결정계수)</span></h3>
+              <p>1에 가까울수록 좋습니다. 0이면 평균으로만 찍는 것과 비슷하고, 음수면 평균으로 찍는 것보다 못했다는 뜻입니다.</p>
+              <small>이번 결과: Linear 0.8792 / DNN -0.0498</small>
+            </article>
+            <article class="metric-card butter">
+              <span class="metric-name">MSE</span>
+              <h3>실수를 제곱해서 크게 벌주는 값 <span class="term">(평균제곱오차)</span></h3>
+              <p>낮을수록 좋습니다. 큰 실수를 더 크게 벌주기 때문에, 비싼 집을 크게 틀리면 점수가 많이 나빠집니다.</p>
+              <small>이번 결과: Linear 0.0339 / DNN 0.2944</small>
+            </article>
+            <article class="metric-card sky">
+              <span class="metric-name">RMSE</span>
+              <h3>MSE에 루트를 씌운 값 <span class="term">(평균제곱근오차)</span></h3>
+              <p>MSE보다 직관적으로 비교하기 쉽지만, 여기서는 정답을 로그 가격으로 바꿨기 때문에 이것도 로그 단위입니다.</p>
+              <small>이번 결과: Linear 0.1841 / DNN 0.5426</small>
+            </article>
+            <article class="metric-card peach">
+              <span class="metric-name">MAE</span>
+              <h3>평균적으로 얼마 정도 빗나갔는가 <span class="term">(평균절대오차)</span></h3>
+              <p>예측값을 실제 가격으로 되돌린 뒤, 달러 단위로 평균 오차를 본 값입니다. 비전공자가 가장 이해하기 쉬운 지표입니다.</p>
+              <small>이번 결과: Linear 약 75,127달러 / DNN 약 213,084달러</small>
+            </article>
+          </div>
+
+          <div class="table-scroll" aria-label="전체 모델 성능표">
+            <table class="result-table">
+              <thead>
+                <tr>
+                  <th>모델</th>
+                  <th>MSE</th>
+                  <th>RMSE</th>
+                  <th>R2</th>
+                  <th>MAE</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>LinearRegression</td>
+                  <td>0.0339</td>
+                  <td>0.1841</td>
+                  <td>0.8792</td>
+                  <td>75,126.6</td>
+                </tr>
+                <tr>
+                  <td>Ridge(alpha=1.0)</td>
+                  <td>0.0339</td>
+                  <td>0.1842</td>
+                  <td>0.8790</td>
+                  <td>75,105.3</td>
+                </tr>
+                <tr>
+                  <td>RandomForest</td>
+                  <td>0.0349</td>
+                  <td>0.1868</td>
+                  <td>0.8756</td>
+                  <td>75,856.6</td>
+                </tr>
+                <tr>
+                  <td>Lasso(alpha=0.0005)</td>
+                  <td>0.0369</td>
+                  <td>0.1922</td>
+                  <td>0.8683</td>
+                  <td>79,383.6</td>
+                </tr>
+                <tr>
+                  <td>DecisionTree</td>
+                  <td>0.0502</td>
+                  <td>0.2241</td>
+                  <td>0.8209</td>
+                  <td>91,743.2</td>
+                </tr>
+                <tr>
+                  <td>DNN</td>
+                  <td>0.2944</td>
+                  <td>0.5426</td>
+                  <td>-0.0498</td>
+                  <td>213,084.2</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 최종 모델 저장</summary>
+            <pre><code>if dl_r2 &gt; ml_best_r2:
+    dnn_model.save(MODEL_DL_PATH)
+    final_model_type = "DL"
+    final_model_path = MODEL_DL_PATH
+else:
+    joblib.dump(fitted_models[ml_best_r2_name], MODEL_ML_PATH)
+    final_model_type = "ML"
+    final_model_path = MODEL_ML_PATH</code></pre>
+            <p class="code-note">딥러닝이 더 좋으면 <code>.keras</code>, 머신러닝이 더 좋으면 <code>.pkl</code>로 저장합니다. 실제 결과는 ML이 이겼습니다.</p>
+          </details>
+
+          <details class="code-fold">
+            <summary><i data-lucide="code-2"></i>핵심 코드 보기: 로그 가격을 실제 가격으로 되돌리기</summary>
+            <pre><code>sample_X = X_test.iloc[:5].copy()
+pred_log = fitted_models[ml_best_r2_name].predict(sample_X)
+pred_price = np.expm1(pred_log)
+
+out = pd.DataFrame(index=sample_X.index)
+out["actual_price"] = np.expm1(y_test.iloc[:5].to_numpy())
+out["pred_log_price"] = pred_log
+out["pred_price"] = pred_price</code></pre>
+            <p class="code-note">모델은 로그 가격을 예측했습니다. 사람이 보는 표에는 실제 달러 가격이 필요해서 <code>np.expm1()</code>로 되돌렸습니다 <span class="term">(역변환)</span>.</p>
+          </details>
+
+          <div class="lesson-grid two result-space">
+            <article class="soft-card raised sky">
+              <div class="card-icon"><i data-lucide="files"></i></div>
+              <h3>제출 파일</h3>
+              <ul class="clean-list">
+                <li><code>final_project_model_answer.ipynb</code> 풀이 노트북</li>
+                <li><code>final_project_result_summary.md</code> 결과 요약</li>
+                <li><code>house_price_prediction_model.pkl</code> 최종 모델</li>
+              </ul>
+            </article>
+
+            <article class="soft-card raised peach">
+              <div class="card-icon"><i data-lucide="message-square-text"></i></div>
+              <h3>짧게 설명하면</h3>
+              <p id="speechText">
+                두 CSV를 집 번호 기준으로 합치고, 가격 분포와 주요 변수를 확인했습니다.
+                새 변수를 만든 뒤 여러 ML 모델과 DL 모델을 비교했습니다.
+                최종적으로 R2가 가장 높았던 Linear Regression을 저장했고,
+                로그 예측값은 실제 주택 가격으로 되돌렸습니다.
+              </p>
+              <button class="copy-button" type="button" data-copy-target="speechText">
+                <i data-lucide="copy"></i>발표문 복사
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-explain" role="tabpanel" aria-labelledby="tab-explain" data-panel="explain" hidden>
+          <div class="panel-head">
+            <span class="step-badge">09</span>
+            <div>
+              <p class="kicker">남에게 설명하는 순서</p>
+              <h2>설명은 코드 순서가 아니라, 듣는 사람이 이해하는 순서로 하면 됩니다.</h2>
+            </div>
+          </div>
+
+          <div class="simple-callout">
+            <i data-lucide="route"></i>
+            <p>
+              핵심은 “집값을 맞히는 문제 → 두 표를 합침 → 데이터 특징을 봄 → 새 힌트를 만듦 → 모델을 비교함 → 가장 좋은 모델을 저장함” 순서입니다.
+            </p>
+          </div>
+
+          <div class="talk-track">
+            <article class="talk-step mint">
+              <span class="pill">1</span>
+              <h3>먼저 문제를 한 문장으로 말합니다</h3>
+              <p>“이 과제는 과거 주택 거래 데이터를 보고 집값을 예측하는 문제입니다.”</p>
+              <small>실제 용어: 회귀 문제, 주택 가격 예측</small>
+            </article>
+
+            <article class="talk-step butter">
+              <span class="pill">2</span>
+              <h3>자료가 두 개였다고 말합니다</h3>
+              <p>“기본 정보 CSV와 상세 정보 CSV가 따로 있어서, 집 번호를 기준으로 합쳤습니다.”</p>
+              <small>실제 용어: CSV, 데이터 병합, Left Join</small>
+            </article>
+
+            <article class="talk-step peach">
+              <span class="pill">3</span>
+              <h3>병합에서 발견한 문제를 강조합니다</h3>
+              <p>“그냥 합치면 중복 집 번호 때문에 행 수가 늘어났습니다. 그래서 중복 순번을 붙여 안전하게 합쳤습니다.”</p>
+              <small>실제 용어: 중복 키, 보조키, one-to-one 검증</small>
+            </article>
+
+            <article class="talk-step sky">
+              <span class="pill">4</span>
+              <h3>데이터를 먼저 살폈다고 말합니다</h3>
+              <p>“집값은 비싼 집 몇 개 때문에 한쪽으로 치우쳐 있었습니다. 그래서 로그로 바꿔 모델이 더 안정적으로 배우게 했습니다.”</p>
+              <small>실제 용어: EDA, 왜도, log1p 변환</small>
+            </article>
+
+            <article class="talk-step lilac">
+              <span class="pill">5</span>
+              <h3>모델에게 줄 힌트를 만들었다고 말합니다</h3>
+              <p>“거래 연도, 거래 월, 리모델링 여부, 지하실 여부, 집 나이 같은 새 변수를 만들었습니다.”</p>
+              <small>실제 용어: 피처 엔지니어링, 파생변수</small>
+            </article>
+
+            <article class="talk-step mint">
+              <span class="pill">6</span>
+              <h3>공정하게 모델을 비교했다고 말합니다</h3>
+              <p>“공부용 데이터와 시험용 데이터를 나누고, 여러 ML 모델과 DL 모델을 같은 기준으로 비교했습니다.”</p>
+              <small>실제 용어: Train/Test Split, R2, MSE, 모델 평가</small>
+            </article>
+
+            <article class="talk-step butter">
+              <span class="pill">7</span>
+              <h3>결론은 짧게 끝냅니다</h3>
+              <p>“최종적으로 Linear Regression이 가장 좋은 R2를 보여서, 이 모델을 pkl 파일로 저장했습니다.”</p>
+              <small>실제 용어: 최종 모델 선정, Pipeline, 모델 저장</small>
+            </article>
+          </div>
+
+          <div class="lesson-grid two result-space">
+            <article class="soft-card raised sky">
+              <div class="card-icon"><i data-lucide="timer"></i></div>
+              <h3>30초 버전</h3>
+              <p id="shortExplainText">
+                이 과제는 주택 정보를 보고 집값을 예측하는 회귀 문제입니다.
+                두 CSV를 집 번호 기준으로 합치고, 가격 분포와 주요 변수를 확인했습니다.
+                새 변수를 만든 뒤 여러 ML 모델과 DL 모델을 비교했고,
+                최종적으로 R2가 가장 높았던 Linear Regression을 저장했습니다.
+              </p>
+              <button class="copy-button" type="button" data-copy-target="shortExplainText">
+                <i data-lucide="copy"></i>30초 설명 복사
+              </button>
+            </article>
+
+            <article class="soft-card raised peach">
+              <div class="card-icon"><i data-lucide="messages-square"></i></div>
+              <h3>질문 받으면 이렇게 답하기</h3>
+              <ul class="qa-list">
+                <li><b>왜 로그를 썼나요?</b><span>비싼 집 몇 개가 모델을 흔들지 않게 하려고 썼습니다.</span></li>
+                <li><b>왜 딥러닝이 최종이 아닌가요?</b><span>이번 데이터는 표 데이터라서, 지정된 딥러닝 구조보다 ML이 더 잘 맞았습니다.</span></li>
+                <li><b>왜 Linear Regression인가요?</b><span>비교한 모델 중 Test R2가 가장 높았기 때문입니다.</span></li>
+                <li><b>pkl 파일은 뭔가요?</b><span>학습된 ML 모델을 다시 불러오기 위해 저장한 파일입니다.</span></li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
+        <div class="pager" aria-label="탭 이동" hidden>
+          <button class="soft-button" type="button" data-direction="prev">
+            <i data-lucide="arrow-left"></i>이전
+          </button>
+          <button class="primary-button" type="button" data-direction="next">
+            다음<i data-lucide="arrow-right"></i>
+          </button>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="site-footer">
+      <p>AICA 주택가격 예측 문제 설명 by 동생</p>
+      <p>정적 GitHub Pages 배포용</p>
+    </footer>
+  </body>
+</html>
