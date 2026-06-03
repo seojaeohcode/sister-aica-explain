@@ -9,14 +9,27 @@ function refreshIcons() {
   }
 }
 
+function keepTabInView(tab, behavior = "smooth") {
+  const tabbar = tab?.closest(".tabbar");
+  if (!tabbar || tabbar.scrollWidth <= tabbar.clientWidth) return;
+
+  const targetLeft = tab.offsetLeft - (tabbar.clientWidth - tab.offsetWidth) / 2;
+  tabbar.scrollTo({
+    left: Math.max(0, targetLeft),
+    behavior,
+  });
+}
+
 function selectTab(id, options = {}) {
   const nextId = tabIds.includes(id) ? id : "intro";
+  let activeTab = null;
 
   tabs.forEach((tab) => {
     const isActive = tab.dataset.tab === nextId;
     tab.classList.toggle("is-active", isActive);
     tab.setAttribute("aria-selected", String(isActive));
     tab.tabIndex = isActive ? 0 : -1;
+    if (isActive) activeTab = tab;
   });
 
   panels.forEach((panel) => {
@@ -39,6 +52,7 @@ function selectTab(id, options = {}) {
   }
 
   refreshIcons();
+  keepTabInView(activeTab, options.scroll === false ? "auto" : "smooth");
 }
 
 function moveTab(direction) {

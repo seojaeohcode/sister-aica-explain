@@ -378,66 +378,138 @@ def make_preprocess():
             <article><span>지표</span><strong>R2/MSE</strong><small>높고 낮게 비교</small></article>
           </div>
 
+          <div class="simple-callout">
+            <i data-lucide="table-2"></i>
+            <p>
+              모델을 이해하려면 먼저 표를 봐야 합니다. 이 과제에서 비유는 따로 있는 게 아니라, 집 21,597채가 줄로 쌓인 CSV 표 자체입니다.
+              한 줄은 집 한 채이고, 한 칸은 그 집을 설명하는 힌트입니다 <span class="term">(행, 열, 변수)</span>.
+            </p>
+          </div>
+
+          <div class="logic-board">
+            <article class="logic-card mint">
+              <span class="pill">0</span>
+              <h3>데이터가 곧 비유입니다</h3>
+              <p><code>bacis_house_data.csv</code>에는 실제 가격, 방, 욕실, 실면적, 대지면적, 층수, 건축연도, 우편번호가 있습니다.</p>
+              <p><code>detail_features.csv</code>에는 물가 여부, 전망, 상태, 등급, 지상·지하 면적, 리모델링, 위경도, 주변 집 면적이 있습니다.</p>
+              <p>두 표를 <code>id = house_id</code>로 합치면 가격을 맞히는 후보 힌트가 20개를 넘습니다. <code>price</code>는 정답이고, <code>id</code> 같은 연결용 칸은 빼거나 관리용으로만 씁니다.</p>
+            </article>
+
+            <article class="logic-card butter">
+              <span class="pill">1</span>
+              <h3>모델은 힌트에서 정답으로 가는 규칙입니다</h3>
+              <p>모델은 <code>sqft_living</code>, <code>grade</code>, <code>zipcode</code>, <code>waterfront</code> 같은 힌트를 보고 <code>price</code>를 맞히는 규칙을 찾습니다.</p>
+              <p>그래서 “변수가 많다”는 말은, 모델이 참고할 힌트 칸이 많다는 뜻입니다. 이 과제는 실제로 그런 상황입니다.</p>
+            </article>
+
+            <article class="logic-card sky wide">
+              <span class="pill">2</span>
+              <h3>“1제곱피트 = X달러”의 X는 모델이 찾습니다</h3>
+              <p>계산기 친구를 예로 들면, 처음에는 <code>sqft_living</code> 1제곱피트를 대충 10달러처럼 아무 숫자로 시작합니다.</p>
+              <ol class="learn-steps">
+                <li><b>아무 숫자나 찍기</b><span>실면적, 방 수, 등급 같은 칸마다 임시 점수를 붙입니다.</span></li>
+                <li><b>21,597채에 대입하기</b><span>진짜 가격이 538,000달러인 집을 20,000달러로 계산했다면 한참 틀린 것입니다.</span></li>
+                <li><b>평균 오차 보기</b><span>전체 집에 대해 얼마나 빗나갔는지 계산합니다 <span class="term">(Loss, Error)</span>.</span></li>
+                <li><b>틀린 방향으로 고치기</b><span>너무 낮게 불렀다면 실면적 점수를 올립니다. 10에서 130처럼 조금씩 바꿉니다.</span></li>
+                <li><b>반복해서 멈추기</b><span>더 이상 오차가 잘 줄지 않는 지점에서 멈춥니다. 그때 남은 숫자가 모델이 찾은 점수입니다.</span></li>
+              </ol>
+              <p>쉽게 말하면 눈 감고 산을 내려오는 것과 비슷합니다. 오차가 제일 작은 곳이 골짜기 바닥이고, 모델은 내리막 방향으로 조금씩 내려갑니다 <span class="term">(최적화)</span>.</p>
+              <p>다른 모델도 핵심은 같습니다. 트리는 숫자 대신 “grade를 몇에서 자를까?”라는 질문을 찾고, 포레스트는 그런 트리를 여러 개 만들고, DNN은 단계마다 수많은 점수를 고칩니다.</p>
+            </article>
+
+            <article class="logic-card peach wide">
+              <span class="pill">3</span>
+              <h3>누가 1등인지는 가린 집으로 시합해서 정합니다</h3>
+              <ol class="learn-steps">
+                <li><b>쪼개기</b><span>21,597채 중 17,277채는 가격을 보여주고 공부시킵니다. 나머지 4,320채는 가격을 가린 시험지로 둡니다.</span></li>
+                <li><b>각자 답하기</b><span>모델 6개가 자기 방식대로 4,320채의 가격을 예측합니다.</span></li>
+                <li><b>채점하기</b><span>가렸던 진짜 가격과 비교합니다. 제일 적게 빗나간 모델이 이 데이터에서 1등입니다.</span></li>
+                <li><b>여러 번 나누는 방법도 있음</b><span>가리는 집을 바꿔가며 반복 평가하면 교차검증입니다 <span class="term">(Cross Validation)</span>.</span></li>
+              </ol>
+              <p>이 답안에서는 과제 흐름에 맞춰 한 번 나눈 시험지로 비교했습니다 <span class="term">(Train/Test Split)</span>. 절대적으로 항상 1등인 모델은 없고, 데이터 모양에 따라 1등이 바뀝니다.</p>
+            </article>
+          </div>
+
           <div class="mini-section">
-            <p class="kicker">모델을 하나씩 보면</p>
-            <h3>모델은 “집값을 맞히는 방식”이 서로 다릅니다.</h3>
+            <p class="kicker">모델 6개를 하나씩 보면</p>
+            <h3>같은 표를 보고도, 여섯 모델은 서로 다른 방식으로 집값을 맞힙니다.</h3>
           </div>
 
           <div class="model-card-grid">
             <article class="model-card mint">
               <span class="rank-badge">1위</span>
-              <h3>Linear Regression <span class="term">(선형 회귀)</span></h3>
-              <p>각 힌트가 집값에 얼마나 영향을 주는지 더해서 예측합니다. “면적이 넓을수록, 등급이 높을수록 가격이 올라간다”처럼 비교적 곧은 관계를 잘 잡습니다.</p>
+              <h3>계산기 친구 <span class="term">(Linear Regression, 선형 회귀)</span></h3>
+              <p>고정 공식으로 계산합니다. 예를 들어 실면적 1제곱피트는 얼마, 방 1개는 얼마, 등급 1단계는 얼마처럼 각 칸에 점수를 붙이고 전부 더합니다.</p>
+              <p>정직하고 빠르지만, 물가 여부처럼 가격을 확 바꾸는 칸이나 서로 비슷한 면적 칸들이 겹치는 상황은 단순하게 다룹니다.</p>
               <dl>
                 <div><dt>결과</dt><dd>R2 0.8792 / MSE 0.0339</dd></div>
-                <div><dt>해석</dt><dd>이번 시험 데이터에서 가장 안정적으로 맞혀서 최종 선택했습니다.</dd></div>
+                <div><dt>해석</dt><dd>이번 데이터는 면적, 등급, 위치처럼 가격과 비교적 일정하게 움직이는 힌트가 강해서 이 방식이 가장 잘 맞았습니다.</dd></div>
               </dl>
             </article>
 
             <article class="model-card butter">
               <span class="rank-badge">2위</span>
-              <h3>Ridge <span class="term">(릿지 회귀)</span></h3>
-              <p>선형 회귀와 비슷하지만, 특정 변수 하나에 너무 크게 기대지 않도록 힘을 살짝 눌러줍니다. 과하게 외우는 것을 줄이는 장치가 들어간 선형 모델입니다.</p>
+              <h3>신중한 계산기 <span class="term">(Ridge, 릿지 회귀)</span></h3>
+              <p>Linear Regression과 같은 계산기인데, 특정 칸 하나에 점수를 너무 몰아주지 않게 누릅니다.</p>
+              <p>이 데이터에는 <code>sqft_living</code>, <code>sqft_above</code>, <code>sqft_living15</code>처럼 비슷한 면적 힌트가 여러 개라 점수가 한쪽으로 쏠리기 쉽습니다. Ridge는 그 쏠림을 줄입니다.</p>
               <dl>
                 <div><dt>결과</dt><dd>R2 0.8790 / MSE 0.0339</dd></div>
-                <div><dt>해석</dt><dd>Linear와 거의 비슷했지만, R2가 아주 조금 낮았습니다.</dd></div>
+                <div><dt>해석</dt><dd>Linear와 거의 같은 수준이었습니다. 다만 이번 시험지에서는 조심스럽게 잡아준 효과가 큰 차이를 만들지는 못했습니다.</dd></div>
               </dl>
             </article>
 
             <article class="model-card sky">
               <span class="rank-badge">3위</span>
-              <h3>Random Forest <span class="term">(랜덤 포레스트)</span></h3>
-              <p>작은 판단 나무를 여러 개 만들고, 그 예측을 평균내는 방식입니다. 조건이 복잡하게 얽힌 문제를 잘 잡지만, 이번에는 선형 모델보다 약간 낮았습니다.</p>
+              <h3>스무고개 100명 <span class="term">(Random Forest, 랜덤 포레스트)</span></h3>
+              <p>의사결정나무를 여러 개 만들어 답을 평균냅니다. 어떤 나무는 우편번호를 먼저 보고, 어떤 나무는 등급을 먼저 보고, 어떤 나무는 면적을 먼저 봅니다.</p>
+              <p>위치, 면적, 등급처럼 힌트가 복잡하게 얽힌 표 데이터에서 강한 편입니다. 한 나무의 실수를 여러 나무가 평균으로 줄여줍니다.</p>
               <dl>
                 <div><dt>결과</dt><dd>R2 0.8756 / MSE 0.0349</dd></div>
-                <div><dt>해석</dt><dd>성능은 좋았지만, 단순한 Linear를 이기지는 못했습니다.</dd></div>
+                <div><dt>해석</dt><dd>복잡한 조건을 보는 힘은 좋았지만, 이번 데이터에서는 단순한 계산표 방식보다 살짝 덜 정확했습니다.</dd></div>
               </dl>
             </article>
 
             <article class="model-card lilac">
               <span class="rank-badge">4위</span>
-              <h3>Lasso <span class="term">(라쏘 회귀)</span></h3>
-              <p>별로 중요하지 않은 힌트의 영향력을 0에 가깝게 줄이는 모델입니다. 변수를 골라내는 효과가 있지만, 너무 줄이면 필요한 정보까지 약해질 수 있습니다.</p>
+              <h3>깔끔한 계산기 <span class="term">(Lasso, 라쏘 회귀)</span></h3>
+              <p>계산기 방식이지만 한 발 더 나갑니다. 별로 도움 안 되는 칸은 점수를 0에 가깝게 만들어 사실상 빼버립니다.</p>
+              <p>예를 들어 대부분 0인 리모델링 연도나, 가격 설명에 덜 도움 되는 주변 면적 칸은 영향력이 줄어들 수 있습니다. 힌트가 많은 데이터에서 핵심 힌트를 고르는 데 도움이 됩니다.</p>
               <dl>
                 <div><dt>결과</dt><dd>R2 0.8683 / MSE 0.0369</dd></div>
-                <div><dt>해석</dt><dd>나쁘지는 않지만 상위 모델보다 설명력이 낮았습니다.</dd></div>
+                <div><dt>해석</dt><dd>모델을 단순하게 만드는 장점은 있지만, 이번에는 일부 힌트를 줄인 만큼 예측력이 조금 떨어졌습니다.</dd></div>
               </dl>
             </article>
 
             <article class="model-card peach">
               <span class="rank-badge">5위</span>
-              <h3>Decision Tree <span class="term">(의사결정나무)</span></h3>
-              <p>“면적이 어느 정도 이상인가?”, “등급이 몇 이상인가?”처럼 질문을 계속 나누며 예측합니다. 이해하기 쉽지만, 나무 하나만 쓰면 시험 데이터에서 흔들릴 수 있습니다.</p>
+              <h3>스무고개 친구 <span class="term">(Decision Tree, 의사결정나무)</span></h3>
+              <p>공식을 쓰지 않고 질문으로 좁힙니다. “등급이 8보다 높아?”, “물가 집이야?”, “실면적이 3000보다 커?”처럼 갈라집니다.</p>
+              <p>눈으로 이해하기는 쉽지만 질문을 너무 잘게 나누면 21,597채를 외운 것처럼 되어 새 집에는 약해질 수 있습니다 <span class="term">(과적합)</span>.</p>
               <dl>
                 <div><dt>결과</dt><dd>R2 0.8209 / MSE 0.0502</dd></div>
-                <div><dt>해석</dt><dd>후보 중 ML 성능이 가장 낮아서 최종 선택에서 제외했습니다.</dd></div>
+                <div><dt>해석</dt><dd>설명은 가장 직관적이지만, 질문을 나누는 기준이 시험 데이터에 딱 맞지 않으면 오차가 커질 수 있습니다.</dd></div>
+              </dl>
+            </article>
+
+            <article class="model-card lilac">
+              <span class="rank-badge">6위</span>
+              <h3>곱씹는 친구 <span class="term">(DNN, 딥러닝)</span></h3>
+              <p>집 정보를 바로 가격으로 바꾸지 않고 여러 단계로 다시 정리합니다. 먼저 방·욕실·면적으로 집 크기 느낌을 만들고, 위치를 더해 동네 느낌을 만들고, 등급·상태·물가 여부까지 섞어 최종 가격을 냅니다.</p>
+              <p>미묘한 패턴을 잡을 수 있지만, 21,597채는 DNN에게 아주 큰 데이터는 아닙니다. 이번 과제 조건의 단순한 DNN은 ML 모델보다 낮게 나왔습니다.</p>
+              <dl>
+                <div><dt>결과</dt><dd>R2 -0.0498 / MSE 0.2944</dd></div>
+                <div><dt>해석</dt><dd>평균으로 찍는 것보다도 낮은 R2라서 최종 모델에서 제외했습니다.</dd></div>
               </dl>
             </article>
           </div>
 
           <div class="explain-strip">
             <i data-lucide="trophy"></i>
-            <p><code>R2</code>는 1에 가까울수록 좋습니다. <code>MSE</code>는 예측 실수의 크기라 낮을수록 좋습니다. 이 답안에서는 Linear Regression이 가장 좋은 선택이었습니다.</p>
+            <p>
+              한 줄로 정리하면, 힌트는 엑셀의 칸들입니다. 정답은 <code>price</code>입니다.
+              모델은 힌트 칸들에서 정답으로 가는 규칙을 만드는 방법이고, 1등은 가린 집 가격을 가장 잘 맞힌 방법입니다.
+              이번 답안에서는 Linear Regression이 가장 좋은 선택이었습니다.
+            </p>
           </div>
 
           <details class="code-fold">
@@ -488,7 +560,7 @@ def make_preprocess():
             <article class="soft-card raised lilac">
               <div class="card-icon"><i data-lucide="brain-circuit"></i></div>
               <h3>구조는 과제 조건을 맞췄습니다 <span class="term">(DNN)</span></h3>
-              <p><code>Dense(64)</code>, <code>Dense(32)</code>, <code>Dense(1)</code> 순서로 만들었습니다. 입력을 두 번 정리한 뒤 가격 하나를 예측합니다.</p>
+              <p>쉽게 말해 “여러 번 다시 계산하는 계산기”입니다. 집 정보를 한 번에 끝내지 않고, 64개 묶음으로 정리하고, 다시 32개 묶음으로 줄인 뒤 가격 하나를 냅니다.</p>
             </article>
             <article class="soft-card raised peach">
               <div class="card-icon"><i data-lucide="chart-spline"></i></div>
@@ -499,7 +571,7 @@ def make_preprocess():
 
           <div class="mini-section">
             <p class="kicker">딥러닝 구성요소를 하나씩 보면</p>
-            <h3>DNN은 여러 계산층을 지나 마지막에 가격 숫자 하나를 냅니다.</h3>
+            <h3>DNN은 집 정보를 여러 단계로 다시 정리한 뒤, 마지막에 가격 숫자 하나를 냅니다.</h3>
           </div>
 
           <div class="concept-grid">

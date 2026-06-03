@@ -587,6 +587,7 @@ body[data-view="intro"] .content-shell {
   line-height: 1.45;
 }
 
+.logic-board,
 .model-card-grid,
 .concept-grid,
 .metric-grid {
@@ -595,6 +596,7 @@ body[data-view="intro"] .content-shell {
   margin-top: 1rem;
 }
 
+.logic-board,
 .model-card-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -604,6 +606,7 @@ body[data-view="intro"] .content-shell {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.logic-card,
 .model-card,
 .concept-grid article,
 .metric-card {
@@ -614,21 +617,25 @@ body[data-view="intro"] .content-shell {
   box-shadow: var(--small-shadow);
 }
 
+.logic-card.mint,
 .model-card.mint,
 .metric-card.mint {
   background: linear-gradient(180deg, #ffffff 0%, #ecfff8 100%);
 }
 
+.logic-card.butter,
 .model-card.butter,
 .metric-card.butter {
   background: linear-gradient(180deg, #ffffff 0%, #fff7d6 100%);
 }
 
+.logic-card.peach,
 .model-card.peach,
 .metric-card.peach {
   background: linear-gradient(180deg, #ffffff 0%, #fff0eb 100%);
 }
 
+.logic-card.sky,
 .model-card.sky,
 .metric-card.sky {
   background: linear-gradient(180deg, #ffffff 0%, #eef8ff 100%);
@@ -652,6 +659,7 @@ body[data-view="intro"] .content-shell {
   box-shadow: inset 0 -4px 0 rgba(40, 50, 56, 0.1);
 }
 
+.logic-card h3,
 .model-card h3,
 .concept-grid h3,
 .metric-card h3 {
@@ -661,10 +669,73 @@ body[data-view="intro"] .content-shell {
   line-height: 1.45;
 }
 
+.logic-card p,
 .model-card p,
 .concept-grid p,
 .metric-card p {
   margin-bottom: 0;
+}
+
+.logic-card p + p {
+  margin-top: 0.65rem;
+}
+
+.logic-card.wide {
+  grid-column: 1 / -1;
+}
+
+.learn-steps {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0.85rem 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: learn-step;
+}
+
+.learn-steps li {
+  counter-increment: learn-step;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.55rem 0.62rem;
+  align-items: start;
+  padding: 0.68rem;
+  border: 1px solid rgba(40, 50, 56, 0.1);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.68);
+}
+
+.learn-steps li::before {
+  content: counter(learn-step);
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--butter);
+  color: var(--ink);
+  font-weight: 1000;
+  box-shadow: inset 0 -4px 0 rgba(40, 50, 56, 0.1);
+}
+
+.learn-steps b,
+.learn-steps span {
+  grid-column: 2;
+}
+
+.learn-steps b {
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.learn-steps span {
+  color: var(--text);
+}
+
+@media (min-width: 961px) {
+  .logic-card.wide .learn-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .model-card dl {
@@ -969,6 +1040,7 @@ body[data-view="intro"] .site-footer {
   .dataset-board,
   .requirement-cards,
   .score-board,
+  .logic-board,
   .concept-grid,
   .metric-grid {
     grid-template-columns: 1fr;
@@ -1078,6 +1150,7 @@ body[data-view="intro"] .site-footer {
   .requirement-cards article,
   .flow-step,
   .score-board article,
+  .logic-card,
   .model-card,
   .concept-grid article,
   .metric-card,
